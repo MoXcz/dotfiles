@@ -28,8 +28,7 @@ o.bind("XF86Calculator", "Calculator", "gnome-calculator")
 
 -- ─── Aesthetics ─────────────────────
 o.bind(modShift .. " + SPACE", "Toggle top bar", "toggle bar")
-o.bind(mod .. " + BACKSPACE", "Toggle window transparency",
-  hl.dsp.window.set_prop({ window = "active", prop = "opaque", value = "toggle" }))
+o.bind(mod .. " + BACKSPACE", "Toggle window transparency", hl.dsp.window.set_prop({ window = "active", prop = "opaque", value = "toggle" }))
 
 -- ─── Window bindings ─────────────────────
 o.bind(mod .. " + Q", "Close window", hl.dsp.window.close())
@@ -59,12 +58,14 @@ o.bind(modShift .. " + TAB", "Previous window in group", hl.dsp.group.prev())
 
 -- ─── Workspaces ──────────────────────────────
 for workspace = 1, 10 do
-  local key = "code:" .. tostring(workspace + 9)
+  local key = tostring(workspace % 10)
   o.bind(mod .. " + " .. key, "Switch to workspace " .. workspace, hl.dsp.focus({ workspace = tostring(workspace) }))
-  o.bind(modShift .. " + " .. key, "Move window to workspace " .. workspace,
-    hl.dsp.window.move({ workspace = tostring(workspace) }))
-  o.bind(modShiftAlt .. " + " .. key, "Move window silently to workspace " .. workspace,
-    hl.dsp.window.move({ workspace = tostring(workspace), follow = false }))
+  o.bind(modShift .. " + " .. key, "Move window to workspace " .. workspace, hl.dsp.window.move({ workspace = tostring(workspace) }))
+  o.bind(
+    modShiftAlt .. " + " .. key,
+    "Move window silently to workspace " .. workspace,
+    hl.dsp.window.move({ workspace = tostring(workspace), follow = false })
+  )
 end
 
 -- ─── Resize ──────────────────────────────────
@@ -82,37 +83,24 @@ hl.define_submap("resize", function()
 end)
 
 -- ─── Media ──────────────────────────────────
-o.bind("XF86AudioRaiseVolume", "Volume up", "swayosd-client --output-volume raise",
-  { locked = true, repeating = true })
-o.bind("XF86AudioLowerVolume", "Volume down", "swayosd-client --output-volume lower",
-  { locked = true, repeating = true })
+o.bind("XF86AudioRaiseVolume", "Volume up", "swayosd-client --output-volume raise", { locked = true, repeating = true })
+o.bind("XF86AudioLowerVolume", "Volume down", "swayosd-client --output-volume lower", { locked = true, repeating = true })
 o.bind("XF86AudioMute", "Mute", "swayosd-client --output-volume mute-toggle", { locked = true })
 o.bind("XF86AudioMicMute", "Mute microphone", "swayosd-client --input-volume mute-toggle", { locked = true })
-o.bind("XF86MonBrightnessUp", "Brightness up", "swayosd-client --brightness raise",
-  { locked = true, repeating = true })
-o.bind("XF86MonBrightnessDown", "Brightness down", "swayosd-client --brightness lower",
-  { locked = true, repeating = true })
-o.bind(modShift .. " + XF86MonBrightnessUp", "Brightness maximum",
-  "swayosd-client --brightness 100", { locked = true })
-o.bind(modShift .. " + XF86MonBrightnessDown", "Brightness minimum",
-  "swayosd-client --brightness 1", { locked = true })
+o.bind("XF86MonBrightnessUp", "Brightness up", "swayosd-client --brightness raise", { locked = true, repeating = true })
+o.bind("XF86MonBrightnessDown", "Brightness down", "swayosd-client --brightness lower", { locked = true, repeating = true })
+o.bind(modShift .. " + XF86MonBrightnessUp", "Brightness maximum", "swayosd-client --brightness 100", { locked = true })
+o.bind(modShift .. " + XF86MonBrightnessDown", "Brightness minimum", "swayosd-client --brightness 1", { locked = true })
 
-local kbd_backlight =
-"bash -c 'd=$(basename $(ls -d /sys/class/leds/*kbd_backlight* 2>/dev/null | head -1)) && brightnessctl -d \"$d\" set "
-o.bind("XF86KbdBrightnessUp", "Keyboard brightness up", kbd_backlight .. "10%+'",
-  { locked = true, repeating = true })
-o.bind("XF86KbdBrightnessDown", "Keyboard brightness down", kbd_backlight .. "10%-'",
-  { locked = true, repeating = true })
+local kbd_backlight = 'bash -c \'d=$(basename $(ls -d /sys/class/leds/*kbd_backlight* 2>/dev/null | head -1)) && brightnessctl -d "$d" set '
+o.bind("XF86KbdBrightnessUp", "Keyboard brightness up", kbd_backlight .. "10%+'", { locked = true, repeating = true })
+o.bind("XF86KbdBrightnessDown", "Keyboard brightness down", kbd_backlight .. "10%-'", { locked = true, repeating = true })
 
 -- Precise 1% multimedia adjustments with Alt modifier
-o.bind("ALT + XF86AudioRaiseVolume", "Volume up precise", "swayosd-client --output-volume +1",
-  { locked = true, repeating = true })
-o.bind("ALT + XF86AudioLowerVolume", "Volume down precise", "swayosd-client --output-volume -1",
-  { locked = true, repeating = true })
-o.bind("ALT + XF86MonBrightnessUp", "Brightness up precise", "swayosd-client --brightness +1",
-  { locked = true, repeating = true })
-o.bind("ALT + XF86MonBrightnessDown", "Brightness down precise",
-  "swayosd-client --brightness -1", { locked = true, repeating = true })
+o.bind("ALT + XF86AudioRaiseVolume", "Volume up precise", "swayosd-client --output-volume +1", { locked = true, repeating = true })
+o.bind("ALT + XF86AudioLowerVolume", "Volume down precise", "swayosd-client --output-volume -1", { locked = true, repeating = true })
+o.bind("ALT + XF86MonBrightnessUp", "Brightness up precise", "swayosd-client --brightness +1", { locked = true, repeating = true })
+o.bind("ALT + XF86MonBrightnessDown", "Brightness down precise", "swayosd-client --brightness -1", { locked = true, repeating = true })
 
 -- Requires playerctl
 o.bind("XF86AudioNext", "Next track", "playerctl next", { locked = true })
@@ -121,12 +109,15 @@ o.bind("XF86AudioPlay", "Play", "playerctl play-pause", { locked = true })
 o.bind("XF86AudioPrev", "Previous track", "playerctl previous", { locked = true })
 
 -- omarchy-audio-output-switch, inlined without jq: rotate to the next sink.
-o.bind(mod .. " + XF86AudioMute", "Switch audio output",
-  "bash -c 'cur=$(pactl get-default-sink); " ..
-  "next=$(pactl list short sinks | cut -f2 | awk -v c=\"$cur\" " ..
-  "\"{n[NR]=\\$0} END {for (i=1; i<=NR; i++) if (n[i]==c) {print n[i%NR+1]; exit} print n[1]}\"); " ..
-  "[ -n \"$next\" ] && pactl set-default-sink \"$next\" && notify-send -u low \"Audio output: $next\"'",
-  { locked = true })
+o.bind(
+  mod .. " + XF86AudioMute",
+  "Switch audio output",
+  "bash -c 'cur=$(pactl get-default-sink); "
+    .. 'next=$(pactl list short sinks | cut -f2 | awk -v c="$cur" '
+    .. '"{n[NR]=\\$0} END {for (i=1; i<=NR; i++) if (n[i]==c) {print n[i%NR+1]; exit} print n[1]}"); '
+    .. '[ -n "$next" ] && pactl set-default-sink "$next" && notify-send -u low "Audio output: $next"\'',
+  { locked = true }
+)
 
 -- ─── Notifications ─────────────────────
 o.bind(mod .. " + COMMA", "Dismiss last notification", "makoctl dismiss")
@@ -154,9 +145,7 @@ o.bind(modCtrl .. " + Z", "Zoom in", function()
   local zoom = hl.get_config("cursor.zoom_factor") or 1
   hl.config({ cursor = { zoom_factor = zoom + 1 } })
 end)
-o.bind(modCtrlAlt .. " + Z", "Reset zoom", function()
-  hl.config({ cursor = { zoom_factor = 1 } })
-end)
+o.bind(modCtrlAlt .. " + Z", "Reset zoom", function() hl.config({ cursor = { zoom_factor = 1 } }) end)
 
 -- Lock system
 o.bind(modCtrl .. " + L", "Lock system", "lock", { locked = true })
