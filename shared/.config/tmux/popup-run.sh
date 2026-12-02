@@ -18,7 +18,8 @@ session="${name}-${base}-${hash}"
 }
 
 if ! tmux has-session -t "$session" 2>/dev/null; then
-  tmux new-session -d -s "$session" -c "$dir" "$cmd"
+  # the first window asks for a task name, then starts the agent
+  tmux new-session -d -s "$session" -c "$dir" "bash ~/.config/tmux/agent-task.sh '$cmd'"
   tmux set -t "$session" detach-on-destroy on
   # tagged so prefix s/S can tell agent popups from work sessions
   tmux set -t "$session" @popup agent
