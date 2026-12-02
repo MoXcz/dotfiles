@@ -93,8 +93,8 @@ exist before waybar and mako read them.
 
 ## Lock screen
 
-Run `lock` (or `Super + Ctrl + L`) for the lock screen to appear. You can
-change `$wallpaper`, `$clock_font` and `$ui_font` at the top of
+Run `lock` (or `Super + Ctrl + L`) to lock the screen. Colors come from the
+active theme and all text uses Iosevka Nerd Font; edit
 `.config/hypr/hyprlock.conf` to customize it.
 
 ## Dictation
