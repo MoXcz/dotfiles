@@ -26,6 +26,7 @@ sudo pacman -Syu --needed \
   polkit-gnome xdg-user-dirs \
   playerctl pamixer brightnessctl grim slurp wl-clipboard \
   hyprpicker satty tesseract tesseract-data-eng wf-recorder \
+  whisper-cpp ggml-vulkan \
   ffmpeg imagemagick zenity gnome-calculator \
   ttf-iosevka-nerd noto-fonts-emoji swaybg \
   gnome-themes-extra adwaita-icon-theme adwaita-fonts \

@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Local speech-to-text: first call starts listening, second call transcribes,
+# copies the text and types it into the focused window.
+# Usage: dictate [toggle|cancel|status|model]
+#
+# Model:    $HERMIT_DICTATE_MODEL (whisper.cpp ggml name, default large-v3-turbo-q5_0)
+# Language: $HERMIT_DICTATE_LANG  (default en, "auto" to detect)
+
+set -euo pipefail
+
+MODEL_NAME="${HERMIT_DICTATE_MODEL:-large-v3-turbo-q5_0}"
+LANGUAGE="${HERMIT_DICTATE_LANG:-en}"
+MODEL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/whisper"
+MODEL="$MODEL_DIR/ggml-$MODEL_NAME.bin"
+MODEL_URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$MODEL_NAME.bin"
+
+RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}/dictate"
+RECORD_PID="$RUN_DIR/record.pid"
+WORKER_PID="$RUN_DIR/worker.pid"
+STATE_FILE="$RUN_DIR/state"
+NOTIFY_FILE="$RUN_DIR/notify.id"
+AUDIO="$RUN_DIR/audio.wav"
+LOG="$RUN_DIR/whisper.log"
+WAYBAR_SIGNAL=8
+
+mkdir -p "$RUN_DIR"
+
+notify() {
+  local replace=()
+  [[ -s $NOTIFY_FILE ]] && replace=(-r "$(cat "$NOTIFY_FILE")")
+  notify-send -a dictate -p "${replace[@]}" "$@" >"$NOTIFY_FILE.new" 2>/dev/null &&
+    mv "$NOTIFY_FILE.new" "$NOTIFY_FILE" || true
+}
+
+set_state() {
+  if [[ -n ${1:-} ]]; then echo "$1" >"$STATE_FILE"; else rm -f "$STATE_FILE"; fi
+  pkill -RTMIN+$WAYBAR_SIGNAL -x waybar 2>/dev/null || true
+}
+
+alive() { kill -0 "$(cat "$1" 2>/dev/null)" 2>/dev/null; }
+
+# A crashed recorder or transcriber must not leave the bar stuck.
+state() {
+  local s
+  s=$(cat "$STATE_FILE" 2>/dev/null) || { echo idle; return; }
+  if { [[ $s == listening ]] && ! alive "$RECORD_PID"; } ||
+    { [[ $s == transcribing ]] && ! alive "$WORKER_PID"; }; then
+    set_state ""
+    echo idle
+    return
+  fi
+  echo "$s"
+}
+
+# Returns non-zero when the recorder had to be killed, so the WAV is unusable.
+stop_recorder() {
+  local pid
+  pid=$(cat "$RECORD_PID" 2>/dev/null) || return 0
+  rm -f "$RECORD_PID"
+  kill -INT "$pid" 2>/dev/null || return 0
+  # pw-record writes the WAV header on exit, so wait before reading the file.
+  for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.1; done
+  kill -KILL "$pid" 2>/dev/null || true
+  return 1
+}
+
+ensure_model() {
+  [[ -s $MODEL ]] && return 0
+  mkdir -p "$MODEL_DIR"
+  notify -u normal "Downloading speech model" "$MODEL_NAME, one time only"
+  if ! curl -fL --retry 3 -o "$MODEL.part" "$MODEL_URL"; then
+    rm -f "$MODEL.part"
+    notify -u critical "Model download failed" "$MODEL_URL"
+    return 1
+  fi
+  mv "$MODEL.part" "$MODEL"
+}
+
+start() {
+  for cmd in pw-record whisper-cli wl-copy; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+      notify -u critical "Dictation needs $cmd" "pacman -S whisper-cpp ggml-vulkan wl-clipboard pipewire"
+      exit 1
+    }
+  done
+  rm -f "$NOTIFY_FILE"
+  ensure_model || exit 1
+
+  rm -f "$AUDIO"
+  # 9>&-: the recorder must not inherit the lock, or the next press is ignored.
+  pw-record --rate 16000 --channels 1 --format s16 "$AUDIO" >/dev/null 2>&1 9>&- &
+  echo $! >"$RECORD_PID"
+  set_state listening
+  notify -u low -t 0 "󰍬  Listening" "Same key to transcribe, Super+Shift+V to cancel"
+}
+
+transcribe() {
+  local pressed=$EPOCHREALTIME
+  echo $$ >"$WORKER_PID"
+  # Claim the state first so a quick second press cannot start a new
+  # recording over the clip that is about to be read.
+  set_state transcribing
+  if ! stop_recorder; then
+    finish -u critical -t 5000 "Recording failed" "pw-record did not stop cleanly"
+    return
+  fi
+  notify -u low -t 0 "󰦖  Transcribing"
+
+  local text status=0
+  text=$(whisper-cli -m "$MODEL" -f "$AUDIO" -l "$LANGUAGE" -nt -np \
+    -t "$(nproc)" 2>"$LOG") || status=$?
+  if ((status != 0)); then
+    finish -u critical -t 8000 "Transcription failed" "$(tail -n 3 "$LOG")"
+    return
+  fi
+
+  # One line, no [BLANK_AUDIO]-style markers: a newline would submit an
+  # agent prompt half-way through.
+  text=$(printf '%s' "$text" | sed -E 's/\[[^]]*\]//g; s/\([A-Z ]+\)//g' |
+    tr '\n' ' ' | tr -s ' ' | sed -E 's/^ +| +$//g')
+
+  if [[ -z $text ]]; then
+    finish -u low -t 3000 "No speech recognized"
+    return
+  fi
+
+  printf '%s' "$text" | wl-copy || true
+
+  if hyprctl -j activewindow 2>/dev/null | grep -q '"address"' && command -v wtype >/dev/null 2>&1; then
+    # Typed keys merge with the physical modifiers, so give Super time to be
+    # released or "a" becomes Super+A.
+    local wait
+    wait=$(awk -v p="$pressed" -v n="$EPOCHREALTIME" 'BEGIN { w = 0.6 - (n - p); print (w > 0 ? w : 0) }')
+    sleep "$wait"
+    # Typing instead of Ctrl+V works in terminals and GUI apps alike.
+    if wtype -- "$text"; then
+      finish -u low -t 3000 "Dictated" "$text"
+      return
+    fi
+  fi
+  finish -u normal -t 5000 "Copied dictation" "$text"
+}
+
+finish() {
+  rm -f "$AUDIO" "$WORKER_PID"
+  set_state ""
+  notify "$@"
+}
+
+cancel() {
+  stop_recorder || true
+  # Worker first, so it cannot report the killed whisper as a failure.
+  if alive "$WORKER_PID"; then
+    kill "$(cat "$WORKER_PID")" 2>/dev/null || true
+    pkill -x whisper-cli 2>/dev/null || true
+  fi
+  finish -u low -t 2000 "Dictation cancelled"
+}
+
+# Serialize toggles so a double-tap or a bar click cannot start two recorders.
+lock() {
+  exec 9>"$RUN_DIR/lock"
+  flock -n 9 || exit 0
+}
+
+case "${1:-toggle}" in
+  toggle)
+    lock
+    case $(state) in
+      idle) start ;;
+      listening)
+        # Release the lock so cancel works while whisper runs.
+        exec 9>&-
+        transcribe
+        ;;
+      transcribing) notify -u low -t 2000 "Still transcribing" "Super+Shift+V to abort" ;;
+    esac
+    ;;
+  cancel)
+    lock
+    if [[ $(state) != idle ]]; then cancel; fi
+    ;;
+  status)
+    case $(state) in
+      listening) echo '{"text": "󰍬", "tooltip": "Listening · click to transcribe", "class": "listening"}' ;;
+      transcribing) echo '{"text": "󰦖", "tooltip": "Transcribing · right-click to abort", "class": "transcribing"}' ;;
+      *) echo '{"text": "", "class": "idle"}' ;;
+    esac
+    ;;
+  model) ensure_model && echo "$MODEL" ;;
+  -h | --help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Usage: dictate [toggle|cancel|status|model]" >&2; exit 1 ;;
+esac

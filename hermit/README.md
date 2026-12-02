@@ -69,6 +69,8 @@ knowing on day one:
 | `Print` / `Super + Shift + S`  | Screenshot region                         |
 | `Alt + Print`                  | Screen recording (again to stop)          |
 | `Super + Ctrl + Print`         | OCR a region to the clipboard             |
+| `Super + V`                    | Dictate (again to transcribe and type)    |
+| `Super + Shift + V`            | Cancel dictation                          |
 | `Super + ,`                    | Dismiss notification                      |
 | `Super + Ctrl + ,`             | Do not disturb                            |
 | `Super + Alt + ,`              | Open the last notification's action       |
@@ -95,6 +97,23 @@ Run `lock` (or `Super + Ctrl + L`) for the lock screen to appear. You can
 change `$wallpaper`, `$clock_font` and `$ui_font` at the top of
 `.config/hypr/hyprlock.conf` to customize it.
 
+## Dictation
+
+`Super + V` starts listening on the default PipeWire source; press it again
+and whisper.cpp transcribes the clip locally. The text is copied to the
+clipboard and typed into the focused window with `wtype` (newlines are folded
+into spaces so an agent prompt is not submitted half-way). With nothing
+focused it only stays in the clipboard. `Super + Shift + V` discards the clip.
+
+The bar shows a red mic while listening and a yellow icon while transcribing;
+click it to toggle, right-click to cancel. The first run downloads the model
+to `~/.local/share/whisper` (or run `dictate model` ahead of time).
+
+- `HERMIT_DICTATE_MODEL` – whisper.cpp ggml model, default `large-v3-turbo-q5_0`
+- `HERMIT_DICTATE_LANG` – default `en`, `auto` to detect
+
+`ggml-vulkan` runs it on the GPU; without it whisper.cpp falls back to the CPU.
+
 ## Scripts
 
 Everything lives in `.local/bin`:
@@ -114,6 +133,7 @@ Everything lives in `.local/bin`:
 | `screenshot`   | region or full screen; click the toast to edit in satty |
 | `screenrecord` | wf-recorder toggle                                      |
 | `ocr`          | tesseract on a region                                   |
+| `dictate`      | local speech-to-text, see [Dictation](#dictation)       |
 | `transcode`    | resize and re-encode pictures and videos                |
 | `share`        | LocalSend for the clipboard, files or a folder          |
 | `vpn`          | strongSwan helper (`vpn setup` once)                    |

@@ -3,7 +3,7 @@
 #
 #   (none)       root menu
 #   launcher     application launcher (rofi drun)
-#   capture      screenshot, recording, OCR, color picker
+#   capture      screenshot, recording, OCR, dictation, color picker
 #   toggle       idle locking, nightlight, do not disturb, bar
 #   theme        switch the theme
 #   background   switch the wallpaper
@@ -74,6 +74,7 @@ route_capture() {
     has wf-recorder && printf '󰕧  Screen recording\tscreenrecord\n'
     has wf-recorder && printf '󰕧  Screen recording with audio\tscreenrecord region --with-audio\n'
     has tesseract && printf '󰴑  Extract text (OCR)\tocr\n'
+    has whisper-cli && printf '󰍬  Dictate\tdictate\n'
     has hyprpicker && printf '󰉦  Color picker\tpkill hyprpicker || hyprpicker -a\n'
   } | run_rows "Capture"
 }
@@ -157,20 +158,26 @@ route=${1:-root}
 shift || true
 
 case "$route" in
-  pick)
-    (($# >= 1)) || { echo "Usage: menu pick <prompt> [rofi args]" >&2; exit 1; }
-    pick "$@"
-    ;;
-  launcher)
-    pkill -x rofi && exit 0
-    rofi_themed -show drun
-    ;;
-  emoji | keybindings | clipboard) exec "$route" ;;
-  root | capture | toggle | theme | background | keyboard | share | tools | power)
-    # A second press of the binding closes whatever menu is open.
-    pkill -x rofi && exit 0
-    "route_$route"
-    ;;
-  -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "Unknown route: $route" >&2; exit 1 ;;
+pick)
+  (($# >= 1)) || {
+    echo "Usage: menu pick <prompt> [rofi args]" >&2
+    exit 1
+  }
+  pick "$@"
+  ;;
+launcher)
+  pkill -x rofi && exit 0
+  rofi_themed -show drun
+  ;;
+emoji | keybindings | clipboard) exec "$route" ;;
+root | capture | toggle | theme | background | keyboard | share | tools | power)
+  # A second press of the binding closes whatever menu is open.
+  pkill -x rofi && exit 0
+  "route_$route"
+  ;;
+-h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+*)
+  echo "Unknown route: $route" >&2
+  exit 1
+  ;;
 esac

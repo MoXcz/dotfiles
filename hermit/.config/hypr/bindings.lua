@@ -141,6 +141,8 @@ o.bind(modShift .. " + S", "Screenshot", "screenshot")
 o.bind("ALT + PRINT", "Screen recording", "screenrecord")
 o.bind(mod .. " + PRINT", "Color picker", "pkill hyprpicker || hyprpicker -a")
 o.bind(modCtrl .. " + PRINT", "Extract text (OCR) from screenshot", "ocr")
+o.bind(mod .. " + V", "Dictate (again to transcribe and type)", "dictate")
+o.bind(modShift .. " + V", "Cancel dictation", "dictate cancel")
 
 -- Control panels: TUIs in a floating terminal (see `tui`)
 o.bind(mod .. " + A", "Audio controls", "tui wiremix")

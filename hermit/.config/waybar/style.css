@@ -69,6 +69,11 @@ window#waybar.empty #window { margin: 0; }
 #custom-recording { color: @urgent; }
 #custom-recording.idle { padding: 0; }
 
+#custom-dictate { padding: 0 7px; }
+#custom-dictate.listening { color: @urgent; }
+#custom-dictate.transcribing { color: @warning; }
+#custom-dictate.idle { padding: 0; }
+
 #network.disconnected,
 #bluetooth.off,
 #bluetooth.disabled,

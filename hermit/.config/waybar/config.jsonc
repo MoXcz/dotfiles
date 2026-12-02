@@ -13,6 +13,7 @@
     "hyprland/language"
   ],
   "modules-right": [
+    "custom/dictate",
     "custom/recording",
     "group/tray-expander",
     "custom/gpu",
@@ -96,6 +97,14 @@
     "return-type": "json",
     "interval": 2,
     "on-click": "screenrecord"
+  },
+  "custom/dictate": {
+    "exec": "dictate status",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "dictate",
+    "on-click-right": "dictate cancel"
   },
   "tray": {
     "icon-size": 14,
