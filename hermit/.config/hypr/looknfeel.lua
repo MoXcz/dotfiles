@@ -109,6 +109,11 @@ hl.config({
     new_status = "master",
   },
 
+  render = {
+    -- some apps switched the monitor to HDR in fullscreen
+    cm_auto_hdr = 0,
+  },
+
   misc = {
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
