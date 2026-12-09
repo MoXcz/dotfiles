@@ -32,7 +32,11 @@ o.bind(mod .. " + BACKSPACE", "Toggle window transparency", hl.dsp.window.set_pr
 
 -- ─── Window bindings ─────────────────────
 o.bind(mod .. " + Q", "Close window", hl.dsp.window.close())
-o.bind(mod .. " + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+-- Helium went fullscreen by default
+o.bind(mod .. " + F", "Full screen", function()
+  local helium = hl.get_active_window() and hl.get_active_window().class == "helium"
+  hl.dispatch(helium and hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }) or hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+end)
 o.bind(mod .. " + I", "Pseudo window", hl.dsp.window.pseudo())
 o.bind(mod .. " + SPACE", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
 o.bind(mod .. " + P", "Move workspace to next monitor", hl.dsp.workspace.move({ monitor = -1 }))
