@@ -22,7 +22,6 @@ vim.pack.add({
   "https://github.com/tpope/vim-fugitive",
   "https://github.com/nvim-lualine/lualine.nvim",
   "https://github.com/christoomey/vim-tmux-navigator",
-  "https://github.com/jake-stewart/multicursor.nvim",
   "https://github.com/folke/lazydev.nvim",
   "https://github.com/folke/todo-comments.nvim",
   "https://github.com/MunifTanjim/nui.nvim",
@@ -78,7 +77,6 @@ require("plugins.treesitter")
 require("plugins.conform")
 require("plugins.git")
 require("plugins.statusline")
-require("plugins.multicursors")
 require("plugins.markdown")
 --require("plugins.knapp")
 -- require("plugins.onoma")

@@ -70,9 +70,39 @@ map("n", "<leader>ss", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
 map("n", "<leader>xc", "<cmd>!chmod +x %<CR>", { silent = true })
 -- Create new tmux session using script to fuzzy find directory
 map("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer.sh<CR>")
-map("n", "Q", "<nop>")
 map("n", "<Esc>", "<cmd>nohlsearch<CR>")
 map("n", "<leader>ps", "<cmd>lua vim.pack.update()<CR>")
+-- native multicursor (0.13)
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+local function has_cursors() return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0 end
+
+-- leave a cursor here, then move only the primary cursor; a count in `normal!` misplaces cursors
+local function add_then(keys)
+  return function()
+    vim.cmd("normal! 2q=")
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    vim.api.nvim_buf_set_extmark(0, mc_ns, row - 1, col, {})
+    vim.cmd("normal! " .. keys)
+  end
+end
+
+local function add_match(dir)
+  local step = add_then(dir)
+  return function()
+    if not has_cursors() then vim.fn.setreg("/", [[\<]] .. vim.fn.expand("<cword>") .. [[\>]]) end
+    step()
+  end
+end
+
+map("n", "<M-j>", add_then("j"), { desc = "Add cursor, move down" })
+map("n", "<M-k>", add_then("k"), { desc = "Add cursor, move up" })
+map("n", "<M-l>", add_match("n"), { desc = "Add cursor, next match" })
+map("n", "<M-h>", add_match("N"), { desc = "Add cursor, prev match" })
+map("n", "<Esc>", function()
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+  vim.cmd.nohlsearch()
+end, { desc = "Clear cursors and search highlight" })
 
 -- control size of splits (width/height)
 map("n", "<M-,>", "<c-w>5<", { desc = "decrease left panel width" })
