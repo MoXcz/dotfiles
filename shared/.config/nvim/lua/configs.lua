@@ -23,9 +23,9 @@ opt.relativenumber = true
 opt.wrap = false
 opt.cursorline = true
 opt.scrolloff = 10
+opt.scrolloffpad = 1
 opt.sidescrolloff = 10
 opt.inccommand = "split"
-opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
 opt.undofile = true
 opt.completeopt = { "menuone", "popup", "noinsert" }
 opt.winborder = "rounded"
@@ -47,8 +47,8 @@ map("n", "<C-u>", "<C-u>zz")
 map("n", "n", "nzzzv")
 map("n", "N", "Nzzzv")
 
--- cd into current file dir
-map("n", "<leader>cd", '<cmd>lua vim.fn.chdir(vim.fn.expand("%:p:h"))<CR>')
+-- cd into current file dir on current buffer
+map("n", "<leader>cd", "<cmd>bcd %:p:h<CR>")
 
 -- Move highlighted text
 map("v", "J", ":m '>+1<CR>gv=gv")
@@ -70,8 +70,8 @@ map("n", "<leader>ss", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
 map("n", "<leader>xc", "<cmd>!chmod +x %<CR>", { silent = true })
 -- Create new tmux session using script to fuzzy find directory
 map("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer.sh<CR>")
-map("n", "<Esc>", "<cmd>nohlsearch<CR>")
-map("n", "<leader>ps", "<cmd>lua vim.pack.update()<CR>")
+map("n", "<leader>ps", "<cmd>packupdate<CR>")
+
 -- native multicursor (0.13)
 local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
 
@@ -114,5 +114,5 @@ local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 autocmd("TextYankPost", {
   group = augroup("highlight-yank", { clear = true }),
-  callback = function() vim.hl.on_yank() end,
+  callback = function() vim.hl.hl_op() end,
 })
