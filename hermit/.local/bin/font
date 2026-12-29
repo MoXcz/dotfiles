@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Switch the monospace font of the desktop, terminals and VSCodium.
+# Usage: font [current|maple|iosevka]
+#
+# It swaps the family name inside the config files, so switching back leaves
+# no diff. Font sizes stay as they are.
+
+set -euo pipefail
+
+MAPLE="Maple Mono NF"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# File, then the Iosevka family it uses.
+FILES=(
+  "$CONFIG_DIR/kitty/kitty.conf|IosevkaTerm Nerd Font Mono"
+  "$CONFIG_DIR/ghostty/config|IosevkaTerm Nerd Font Mono"
+  "$CONFIG_DIR/VSCodium/User/settings.json|IosevkaTerm Nerd Font Mono"
+  "$CONFIG_DIR/fontconfig/fonts.conf|Iosevka Nerd Font"
+  "$CONFIG_DIR/waybar/style.css|Iosevka Nerd Font"
+  "$CONFIG_DIR/mako/config|Iosevka Nerd Font"
+  "$CONFIG_DIR/rofi/config.rasi|Iosevka Nerd Font"
+  "$CONFIG_DIR/hypr/hyprlock.conf|Iosevka Nerd Font"
+  "$HOME/.local/bin/gtk-theme|Iosevka Nerd Font"
+)
+
+current() {
+  grep -q "$MAPLE" "$CONFIG_DIR/kitty/kitty.conf" && echo maple || echo iosevka
+}
+
+require() {
+  [[ -n $(fc-list "$1") ]] || { echo "Font not installed: $1" >&2; exit 1; }
+}
+
+# A running Pango app does not see newly installed fonts, so a reload is not enough.
+restart() {
+  pkill -x "$1" 2>/dev/null || return 0
+  while pgrep -x "$1" >/dev/null; do sleep 0.1; done
+  setsid -f systemd-cat -t "$1" "$1" </dev/null >/dev/null 2>&1
+}
+
+switch_to() {
+  local entry file iosevka family
+  if [[ $1 == maple ]]; then
+    require "$MAPLE"
+  else
+    require "Iosevka Nerd Font"
+    require "IosevkaTerm Nerd Font Mono"
+  fi
+
+  for entry in "${FILES[@]}"; do
+    file=${entry%%|*}
+    iosevka=${entry#*|}
+    [[ -f $file ]] || { echo "skipped, missing: $file" >&2; continue; }
+    if [[ $1 == maple ]]; then
+      sed -i --follow-symlinks "s/$iosevka/$MAPLE/g" "$file"
+    else
+      sed -i --follow-symlinks "s/$MAPLE/$iosevka/g" "$file"
+    fi
+  done
+
+  [[ $1 == maple ]] && family=$MAPLE || family="Iosevka Nerd Font"
+  gsettings set org.gnome.desktop.interface monospace-font-name "$family 11" 2>/dev/null || true
+  pkill -USR1 -x kitty 2>/dev/null || true
+  pkill -USR2 -x ghostty 2>/dev/null || true
+  restart waybar
+  local dnd=""
+  [[ $(makoctl mode 2>/dev/null) == *do-not-disturb* ]] && dnd=1
+  restart mako
+  if [[ -n $dnd ]]; then
+    sleep 0.5
+    makoctl mode -a do-not-disturb >/dev/null || true
+  fi
+  echo "Font: $1"
+}
+
+case "${1:-current}" in
+  current) current ;;
+  maple | iosevka) switch_to "$1" ;;
+  *) echo "Usage: font [current|maple|iosevka]" >&2; exit 1 ;;
+esac

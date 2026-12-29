@@ -1,7 +1,7 @@
 # Colors come from the active theme; `theme apply` regenerates the include.
 include=~/.config/mako/theme.conf
 
-font=Iosevka Nerd Font 11
+font=Maple Mono NF 11
 width=400
 height=160
 margin=12
