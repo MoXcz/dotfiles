@@ -103,7 +103,7 @@
       "src": "https://github.com/folke/snacks.nvim"
     },
     "solitude.nvim": {
-      "rev": "86e346323b296cc85dd1830c3f222bfd4846de39",
+      "rev": "db7e188f2dc0e754b51526a2868e7388dfff8ada",
       "src": "https://github.com/MoXcz/solitude.nvim"
     },
     "todo-comments.nvim": {

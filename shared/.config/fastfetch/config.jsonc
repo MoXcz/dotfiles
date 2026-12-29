@@ -4,13 +4,13 @@
   "display": {
     "brightColor": false,
     "separator": "  ",
-    "color": { "keys": "#949494", "output": "#b4b4b4" },
+    "color": { "keys": "light_black", "output": "white" },
     "key": { "type": "string", "width": 0 },
     "constants": [
-      "\u001b[38;2;148;148;148m",
-      "\u001b[38;2;180;180;180m",
-      "\u001b[38;2;196;182;166m",
-      "\u001b[38;2;146;157;131m"
+      "\u001b[90m",
+      "\u001b[37m",
+      "\u001b[97m",
+      "\u001b[32m"
     ]
   },
   "modules": [

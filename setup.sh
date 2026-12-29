@@ -54,6 +54,12 @@ stow_profile() {
   stow -v --no-folding -t "$TARGET_DIR" "$profile"
   # setup_nvim
 
+  # btop, Claude Code and OpenCode name a theme that only theme-apps writes.
+  if [[ ! -f "${XDG_STATE_HOME:-$HOME/.local/state}/theme/mode" ]]; then
+    PATH="$HOME/.local/bin:$PATH" theme-apps solitude-dark-sea ||
+      echo "Warning: could not write the app colors. Run: theme-apps solitude-dark-sea" >&2
+  fi
+
   echo -e "\nDone."
 }
 

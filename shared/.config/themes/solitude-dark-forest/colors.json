@@ -1,0 +1,14 @@
+{
+  "name": "Solitude Dark Forest",
+  "mode": "dark",
+  "background": "#2d353b",
+  "surface": "#30393f",
+  "surfaceAlt": "#374147",
+  "border": "#465158",
+  "foreground": "#d3c6aa",
+  "muted": "#a9a793",
+  "accent": "#8abaa8",
+  "urgent": "#e3958f",
+  "success": "#a7b98a",
+  "warning": "#d6b777"
+}

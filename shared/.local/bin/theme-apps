@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Point the shared apps at a desktop theme and reload the running ones.
+# Usage: theme-apps <name>
+#
+# `theme` calls this. It copies files from ~/.config/themes/<name> to fixed
+# paths the app configs already name:
+#   kitty.conf, ghostty, sioyek.config   ~/.local/state/theme/
+#   zen.css                              ~/.local/state/theme/, linked from the Zen profile
+#   helium.json                          ~/.local/state/theme/helium/, a theme extension
+#   btop.theme, claude.json, pi.json,
+#   opencode.json                        the app's own themes folder, as "solitude"
+#   obsidian.css                         a snippet in each vault that has the Solitude theme
+#   gtk-3.css, gtk-4.css                 ~/.config/gtk-{3,4}.0/gtk.css
+# A theme without one of these files gets Solitude's, dark or light by its mode.
+# OpenCode gets the mode in cli.json, and new Neovims read theirs from
+# ~/.local/state/theme/{mode,nvim}. VSCodium, Zen and Obsidian follow the
+# system's light/dark mode; the files above pick which dark theme they show.
+
+set -euo pipefail
+
+name=${1:?Usage: theme-apps <name>}
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+THEMES="$CONFIG/themes"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
+DARK=solitude-dark-sea
+LIGHT=solitude-light-sun
+
+mode=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("mode", "dark"))' "$THEMES/$name/colors.json")
+[[ $mode == light ]] && fallback=$LIGHT || fallback=$DARK
+
+# Replace the target instead of writing through it: it may be an old symlink into the dotfiles.
+put() {
+  local source=$1 target=$2
+  [[ -f $source ]] || return 0
+  mkdir -p "$(dirname "$target")"
+  cp "$source" "$target.tmp"
+  mv -f "$target.tmp" "$target"
+}
+
+pick() {
+  [[ -f $THEMES/$name/$1 ]] && echo "$THEMES/$name/$1" || echo "$THEMES/$fallback/$1"
+}
+
+mkdir -p "$STATE"
+printf '%s\n' "$mode" >"$STATE/mode"
+# Plain "solitude" already covers Dark Sea and Light Sun, and keeps :set background working.
+[[ $name == solitude-dark-forest ]] && scheme=$name || scheme=solitude
+printf '%s\n' "$scheme" >"$STATE/nvim"
+put "$(pick kitty.conf)" "$STATE/kitty.conf"
+put "$(pick ghostty)" "$STATE/ghostty"
+put "$(pick sioyek.config)" "$STATE/sioyek.config"
+put "$(pick zen.css)" "$STATE/zen.css"
+put "$(pick helium.json)" "$STATE/helium/manifest.json"
+put "$(pick opencode.json)" "$CONFIG/opencode/themes/solitude.json"
+put "$(pick btop.theme)" "$CONFIG/btop/themes/solitude.theme"
+put "$(pick claude.json)" "${CLAUDE_CONFIG_DIR:-$CONFIG/claude}/themes/solitude.json"
+put "$(pick gtk-3.css)" "$CONFIG/gtk-3.0/gtk.css"
+put "$(pick gtk-4.css)" "$CONFIG/gtk-4.0/gtk.css"
+
+# Pi requires the theme name to match the file name. Its own light/dark setting
+# asks the terminal, which gets no answer inside a tmux popup.
+sed 's/"name": "[^"]*"/"name": "solitude"/' "$(pick pi.json)" >"$STATE/pi.json"
+put "$STATE/pi.json" "${PI_CODING_AGENT_DIR:-$CONFIG/pi/agent}/themes/solitude.json"
+
+# OpenCode's theme file holds both modes. Its "system" mode has the same tmux popup problem.
+python3 - "$CONFIG/opencode/cli.json" "$mode" <<'PY'
+import json, os, shutil, sys
+path, mode = sys.argv[1:]
+if os.path.exists(path):
+    config = json.load(open(path))
+    theme = config.setdefault("theme", {})
+    if theme.get("mode") != mode:
+        theme["mode"] = mode
+        with open(path + ".tmp", "w") as f:
+            json.dump(config, f, indent=2)
+        shutil.copymode(path, path + ".tmp")
+        os.replace(path + ".tmp", path)
+PY
+
+# Helium loads the theme at startup. Its flags file does not expand ~ or $HOME.
+if command -v helium-browser >/dev/null 2>&1; then
+  flags="$CONFIG/helium-browser-flags.conf"
+  grep -qs -- '--load-extension' "$flags" || printf '%s\n' "--load-extension=$STATE/helium" >>"$flags"
+fi
+
+# VSCodium reloads its "Solitude Desktop Dark" theme when this file changes.
+if [[ $mode == dark ]]; then
+  vscode=$THEMES/../VSCodium/solitude-theme/themes
+  source=$vscode/$name-color-theme.json
+  [[ -f $source ]] || source=$vscode/$DARK-color-theme.json
+  for target in "$HOME"/.vscode-oss/extensions/moxcz.solitude-*/themes/desktop-dark-color-theme.json; do
+    [[ -f $target ]] && cp "$source" "$target"
+  done
+fi
+
+# The Solitude theme in Obsidian is Dark Sea and Light Sun; other themes recolor it with a snippet.
+python3 - "$THEMES/$name/obsidian.css" "$CONFIG/obsidian/obsidian.json" <<'PY'
+import json, pathlib, sys
+source, registry = map(pathlib.Path, sys.argv[1:])
+css = source.read_text() if source.exists() else "/* The desktop theme needs no changes here. */\n"
+vaults = json.loads(registry.read_text()).get("vaults", {}) if registry.exists() else {}
+for vault in vaults.values():
+    config = pathlib.Path(vault["path"]) / ".obsidian"
+    if not (config / "themes/Solitude").is_dir():
+        continue
+    target = config / "snippets/solitude-desktop.css"
+    target.parent.mkdir(exist_ok=True)
+    if not target.exists() or target.read_text() != css:
+        target.write_text(css)
+PY
+
+gtk-theme "$mode"
+
+pkill -USR1 -x kitty 2>/dev/null || true
+pkill -USR2 -x ghostty 2>/dev/null || true
+pkill -USR2 -x btop 2>/dev/null || true
+
+# Neovim in a detached tmux session never hears about the change, so tell each one.
+# An active colorscheme reloads on `set background`, so drop its name first.
+if command -v nvim >/dev/null 2>&1; then
+  update="if get(g:, 'colors_name', '') =~# '^solitude' | unlet g:colors_name | set background=$mode | colorscheme $scheme | else | set background=$mode | endif"
+  for socket in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*; do
+    [[ -S $socket ]] || continue
+    timeout 1 nvim --headless --server "$socket" --remote-expr "execute(\"$update\")" >/dev/null 2>&1 &
+  done
+  wait
+fi

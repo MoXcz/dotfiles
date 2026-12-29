@@ -263,5 +263,188 @@
       "blue",
       "purple"
     ]
+  },
+  "light": {
+    "hue": {
+      "gray": {
+        "100": "#201f1e",
+        "200": "#312f2e",
+        "300": "#464442",
+        "400": "#565451",
+        "500": "#5f5d59",
+        "600": "#d2cfca",
+        "700": "#e3e1dd",
+        "800": "#edebe8",
+        "900": "#f5f4f2"
+      },
+      "red": {
+        "100": "#5c1b1b",
+        "200": "#862727",
+        "300": "#a83131",
+        "400": "#a83131",
+        "500": "#c37575",
+        "600": "#cf9392",
+        "700": "#dab0ae",
+        "800": "#e4c9c8",
+        "900": "#ecdddb"
+      },
+      "orange": {
+        "100": "#4c2a06",
+        "200": "#6e3d09",
+        "300": "#8a4c0b",
+        "400": "#8a4c0b",
+        "500": "#af875c",
+        "600": "#c0a07f",
+        "700": "#d0b9a1",
+        "800": "#ddcfbf",
+        "900": "#e8e0d6"
+      },
+      "yellow": {
+        "100": "#413000",
+        "200": "#5f4600",
+        "300": "#775700",
+        "400": "#775700",
+        "500": "#a38e55",
+        "600": "#b6a679",
+        "700": "#c9bd9d",
+        "800": "#d9d1bd",
+        "900": "#e6e1d5"
+      },
+      "green": {
+        "100": "#2c3620",
+        "200": "#404f2f",
+        "300": "#50633b",
+        "400": "#50633b",
+        "500": "#8a967b",
+        "600": "#a3ac97",
+        "700": "#bbc1b2",
+        "800": "#d1d4ca",
+        "900": "#e1e3dc"
+      },
+      "cyan": {
+        "100": "#113939",
+        "200": "#195353",
+        "300": "#1f6868",
+        "400": "#1f6868",
+        "500": "#6a9998",
+        "600": "#8aaead",
+        "700": "#aac3c2",
+        "800": "#c6d5d4",
+        "900": "#dbe3e1"
+      },
+      "blue": {
+        "100": "#1a354f",
+        "200": "#264e72",
+        "300": "#2f618f",
+        "400": "#2f618f",
+        "500": "#7494b2",
+        "600": "#92abc1",
+        "700": "#b0c1cf",
+        "800": "#c9d4dc",
+        "900": "#dde2e6"
+      },
+      "purple": {
+        "100": "#442a4c",
+        "200": "#623d6f",
+        "300": "#7b4c8b",
+        "400": "#7b4c8b",
+        "500": "#a687af",
+        "600": "#b8a0bf",
+        "700": "#cab9ce",
+        "800": "#dacfdb",
+        "900": "#e6e0e6"
+      },
+      "accent": "$hue.red",
+      "interactive": "$hue.blue",
+      "neutral": "$hue.gray"
+    },
+    "text": {
+      "action": {
+        "primary": {
+          "$selected": "#705a45"
+        }
+      },
+      "formfield": {
+        "$hovered": "#705a45",
+        "$focused": "#705a45",
+        "$pressed": "#705a45",
+        "$selected": "#705a45"
+      },
+      "feedback": {
+        "error": {
+          "base": "#a83131"
+        },
+        "warning": {
+          "base": "#775700"
+        },
+        "success": {
+          "base": "#50633b"
+        },
+        "info": {
+          "base": "#2f618f"
+        }
+      }
+    },
+    "background": {
+      "action": {
+        "primary": {
+          "$hovered": "#e8e6e3",
+          "$focused": "#705a45"
+        },
+        "destructive": {
+          "base": "#a83131"
+        }
+      },
+      "formfield": {
+        "base": "#f0efec"
+      },
+      "raised": {
+        "high": "#e8e6e3",
+        "max": "#e3e1dd"
+      }
+    },
+    "diff": {
+      "text": {
+        "added": "#50633b",
+        "removed": "#a83131"
+      },
+      "background": {
+        "added": "#e3ead8",
+        "removed": "#f6e0dd"
+      },
+      "highlight": {
+        "added": "#3c4a2c",
+        "removed": "#8f2929"
+      },
+      "lineNumber": {
+        "background": {
+          "added": "#ecefe5",
+          "removed": "#f6eae8"
+        }
+      }
+    },
+    "syntax": {
+      "keyword": "#a83131",
+      "string": "#5e554a",
+      "number": "#8a4c0b",
+      "operator": "#8a4c0b"
+    },
+    "markdown": {
+      "heading": "#705a45",
+      "link": "#a83131",
+      "linkText": "#8a4c0b",
+      "code": "#5e554a",
+      "blockQuote": "#705a45",
+      "emphasis": "#705a45",
+      "strong": "#a83131",
+      "listEnumeration": "#8a4c0b",
+      "image": "#705a45"
+    },
+    "border": {
+      "base": "#d2cfca"
+    },
+    "scrollbar": {
+      "base": "#a19d97"
+    }
   }
 }

@@ -1,0 +1,101 @@
+/* Solitude colors for Zen's browser UI. Generated from templates/zen/solitude.css. */
+:root {
+  --solitude-bg: #2d353b;
+  --solitude-surface: #30393f;
+  --solitude-hover: #374147;
+  --solitude-selection: #3f4a50;
+  --solitude-border: #465158;
+  --solitude-border-focus: #6a767c;
+  --solitude-text: #bdb49c;
+  --solitude-muted: #a9a793;
+  --solitude-accent: #cdb48f;
+  --solitude-red: #e3958f;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --solitude-bg: #f5f4f2;
+    --solitude-surface: #edebe8;
+    --solitude-hover: #e3e1dd;
+    --solitude-selection: #dbd8d2;
+    --solitude-border: #d2cfca;
+    --solitude-border-focus: #a19d97;
+    --solitude-text: #464442;
+    --solitude-muted: #565451;
+    --solitude-accent: #705a45;
+    --solitude-red: #a83131;
+  }
+}
+
+:root {
+  --zen-primary-color: var(--solitude-accent) !important;
+  --zen-colors-primary: var(--solitude-surface) !important;
+  --zen-colors-secondary: var(--solitude-hover) !important;
+  --zen-colors-tertiary: var(--solitude-bg) !important;
+  --zen-colors-border: var(--solitude-border) !important;
+  --zen-themed-toolbar-bg: var(--solitude-surface) !important;
+  --zen-main-browser-background: var(--solitude-bg) !important;
+
+  --lwt-accent-color: var(--solitude-bg) !important;
+  --lwt-text-color: var(--solitude-text) !important;
+  --toolbar-color: var(--solitude-text) !important;
+  --toolbar-bgcolor: var(--solitude-surface) !important;
+  --toolbarbutton-icon-fill: var(--solitude-text) !important;
+  --toolbarbutton-icon-fill-attention: var(--solitude-accent) !important;
+  --toolbarbutton-hover-background: var(--solitude-hover) !important;
+  --toolbarbutton-active-background: var(--solitude-selection) !important;
+  --toolbar-field-background-color: var(--solitude-surface) !important;
+  --toolbar-field-color: var(--solitude-text) !important;
+  --toolbar-field-border-color: var(--solitude-border) !important;
+  --toolbar-field-focus-background-color: var(--solitude-surface) !important;
+  --toolbar-field-focus-color: var(--solitude-text) !important;
+  --toolbar-field-focus-border-color: var(--solitude-accent) !important;
+
+  --tab-selected-bgcolor: var(--solitude-selection) !important;
+  --tab-selected-textcolor: var(--solitude-accent) !important;
+  --tab-loading-fill: var(--solitude-accent) !important;
+  --lwt-sidebar-background-color: var(--solitude-surface) !important;
+  --lwt-sidebar-text-color: var(--solitude-text) !important;
+  --sidebar-background-color: var(--solitude-surface) !important;
+  --sidebar-text-color: var(--solitude-text) !important;
+
+  --arrowpanel-background: var(--solitude-surface) !important;
+  --arrowpanel-color: var(--solitude-text) !important;
+  --arrowpanel-border-color: var(--solitude-border-focus) !important;
+  --arrowpanel-dimmed: var(--solitude-hover) !important;
+  --arrowpanel-dimmed-further: var(--solitude-selection) !important;
+  --urlbarView-highlight-background: var(--solitude-selection) !important;
+  --urlbarView-highlight-color: var(--solitude-text) !important;
+}
+
+/* Zen sets its own background and palette on these elements, over :root. */
+.zen-browser-generic-background::before,
+.zen-browser-generic-background::after {
+  background: var(--solitude-bg) !important;
+}
+
+:root {
+  --zen-browser-content-background: var(--solitude-bg) !important;
+  --zen-dialog-background: var(--solitude-surface) !important;
+}
+
+#urlbar#urlbar#urlbar .urlbar-background,
+#urlbar-background {
+  background-color: var(--solitude-surface) !important;
+}
+
+.urlbarView-url {
+  color: var(--solitude-accent) !important;
+}
+
+.urlbarView-action {
+  color: var(--solitude-muted) !important;
+}
+
+tooltip {
+  appearance: none !important;
+  background-color: var(--solitude-surface) !important;
+  color: var(--solitude-text) !important;
+  border: 1px solid var(--solitude-border-focus) !important;
+  border-radius: 4px !important;
+}

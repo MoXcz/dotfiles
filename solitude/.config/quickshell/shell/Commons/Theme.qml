@@ -15,7 +15,7 @@ QtObject {
   // ---------------------------------------------------------------- palette
   // Parsed colors.json of the active theme, empty until one loads.
   property var palette: ({})
-  property string themeName: "solitude"
+  property string themeName: "solitude-dark-sea"
 
   // A token reads from the theme and falls back to the built-in value, so a
   // theme file may define as few colors as it likes.
@@ -87,8 +87,8 @@ QtObject {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.themeName = String(text()).trim() || "solitude"
-    onLoadFailed: root.themeName = "solitude"
+    onLoaded: root.themeName = String(text()).trim() || "solitude-dark-sea"
+    onLoadFailed: root.themeName = "solitude-dark-sea"
   }
 
   property FileView colorsFile: FileView {

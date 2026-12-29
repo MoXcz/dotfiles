@@ -1,0 +1,14 @@
+{
+  "name": "Solitude Light Sun",
+  "mode": "light",
+  "background": "#f5f4f2",
+  "surface": "#edebe8",
+  "surfaceAlt": "#e3e1dd",
+  "border": "#d2cfca",
+  "foreground": "#201f1e",
+  "muted": "#565451",
+  "accent": "#2f618f",
+  "urgent": "#a83131",
+  "success": "#50633b",
+  "warning": "#775700"
+}

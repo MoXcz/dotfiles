@@ -37,7 +37,17 @@ vim.pack.add({
   "https://github.com/MoXcz/solitude.nvim",
 })
 
-vim.cmd.colorscheme("solitude")
+-- `theme-apps` records the desktop's mode and colorscheme; without those files Neovim asks the terminal for the mode.
+local function theme_state(name)
+  local path = vim.fn.expand("~/.local/state/theme/" .. name)
+  return vim.uv.fs_stat(path) and vim.fn.readfile(path)[1]
+end
+local mode = theme_state("mode")
+if mode then vim.o.background = mode end
+-- Prefer the working copy when it is there.
+local solitude = vim.fn.expand("~/workspace/github.com/solitude.nvim")
+if vim.uv.fs_stat(solitude) then vim.opt.runtimepath:prepend(solitude) end
+vim.cmd.colorscheme(theme_state("nvim") or "solitude")
 vim.cmd.packadd("nvim.undotree")
 -- run cd ~/.local/share/nvim/site/pack/core/opt/markdown-preview.nvim/app && npx --yes yarn install
 vim.cmd.packadd("markdown-preview.nvim")

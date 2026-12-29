@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Point the GTK/xdg-desktop-portal settings at the dark theme.
+# Point the GTK/xdg-desktop-portal settings at the dark or light theme.
+# Usage: gtk-theme [dark|light]; without an argument it keeps the current one.
 #
 # settings.ini covers apps that read it at startup, but portals and anything
 # using GSettings (file choosers, some dialogs) read dconf instead, and dconf
@@ -10,22 +11,29 @@ set -euo pipefail
 
 command -v gsettings >/dev/null 2>&1 || exit 0
 
-gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'
+mode=${1:-}
+if [[ -z $mode ]]; then
+  [[ $(gsettings get org.gnome.desktop.interface color-scheme) == *light* ]] && mode=light || mode=dark
+fi
+# GTK 3 ignores color-scheme; it needs the theme name.
+[[ $mode == light ]] && theme=Adwaita || theme=Adwaita-dark
+
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode"
+gsettings set org.gnome.desktop.interface gtk-theme "$theme"
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
 gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
 gsettings set org.gnome.desktop.interface font-name 'Adwaita Sans 11'
 gsettings set org.gnome.desktop.interface document-font-name 'Adwaita Sans 11'
-gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka Nerd Font 11'
+gsettings set org.gnome.desktop.interface monospace-font-name 'Maple Mono NF 11'
 
 # nemo is a Cinnamon app and reads the Cinnamon schema, not the GNOME one.
 if gsettings list-schemas | grep -qx org.cinnamon.desktop.interface; then
-  gsettings set org.cinnamon.desktop.interface gtk-theme 'Adwaita'
+  gsettings set org.cinnamon.desktop.interface gtk-theme "$theme"
   gsettings set org.cinnamon.desktop.interface icon-theme 'Adwaita'
   gsettings set org.cinnamon.desktop.interface font-name 'Adwaita Sans 11'
 fi
 
 # Cinnamon's portal, which nemo asks for the color scheme.
 if gsettings list-schemas | grep -qx org.x.apps.portal; then
-  gsettings set org.x.apps.portal color-scheme 'prefer-dark'
+  gsettings set org.x.apps.portal color-scheme "prefer-$mode"
 fi

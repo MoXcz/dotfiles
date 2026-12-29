@@ -3,12 +3,15 @@
   "displayName": "Solitude",
   "description": "Port of the solitude.nvim colorscheme",
   "publisher": "moxcz",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Themes"],
   "contributes": {
     "themes": [
-      { "label": "Solitude", "uiTheme": "vs-dark", "path": "./themes/solitude-color-theme.json" }
+      { "label": "Solitude Dark Sea", "uiTheme": "vs-dark", "path": "./themes/solitude-dark-sea-color-theme.json" },
+      { "label": "Solitude Dark Forest", "uiTheme": "vs-dark", "path": "./themes/solitude-dark-forest-color-theme.json" },
+      { "label": "Solitude Light Sun", "uiTheme": "vs", "path": "./themes/solitude-light-sun-color-theme.json" },
+      { "label": "Solitude Desktop Dark", "uiTheme": "vs-dark", "path": "./themes/desktop-dark-color-theme.json", "_watch": true }
     ]
   }
 }

@@ -48,6 +48,12 @@ A menu will appear to select the profile you want to deploy. The script will:
 
 The `shared/` directory contains configuration used by every profile (Neovim, zsh, tmux, Kitty, etc.).
 
+Zen's Solitude browser styling is in [`shared/.config/zen/`](shared/.config/zen/).
+Follow its README to link the CSS into the active Zen profile and enable
+`userChrome.css` loading.
+
+Back up existing files that conflict before stowing `shared`.
+
 ## Greatly Inspired By
 
 1. [josean-dev/dev-environment-files](https://github.com/josean-dev/dev-environment-files)

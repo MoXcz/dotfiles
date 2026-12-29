@@ -1,6 +1,8 @@
 {
   // Solitude is ported from solitude.nvim; scripts/vscodium.sh installs it
-  "workbench.colorTheme": "Solitude",
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredDarkColorTheme": "Solitude Desktop Dark",
+  "workbench.preferredLightColorTheme": "Solitude Light Sun",
   "workbench.startupEditor": "none",
   "security.workspace.trust.enabled": false,
   // Dispatch on keysyms so xkb remaps like caps:escape apply
@@ -31,7 +33,7 @@
   "search.seedWithNearestWord": true,
   // blink.cmp's default preset accepts only with <C-y>
   "editor.acceptSuggestionOnEnter": "off",
-  "editor.fontFamily": "'IosevkaTerm Nerd Font Mono', monospace",
+  "editor.fontFamily": "'Maple Mono NF', monospace",
   "editor.fontSize": 15,
   "editor.minimap.enabled": false,
   // Mirrors the Neovim options in nvim/lua/configs.lua
@@ -44,7 +46,7 @@
   "editor.guides.indentation": false,
   "editor.bracketPairColorization.enabled": false,
   "editor.formatOnSave": true,
-  "terminal.integrated.fontFamily": "'IosevkaTerm Nerd Font Mono'",
+  "terminal.integrated.fontFamily": "'Maple Mono NF'",
   // ty replaces Pylance, which is not allowed outside Microsoft builds
   "python.languageServer": "None",
   "[python]": {

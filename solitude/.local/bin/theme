@@ -19,7 +19,7 @@ list() {
 }
 
 current() {
-  [[ -f $NAME_FILE ]] && cat "$NAME_FILE" || echo "solitude"
+  [[ -f $NAME_FILE ]] && [[ -d $THEMES_DIR/$(<"$NAME_FILE") ]] && cat "$NAME_FILE" || echo "solitude-dark-sea"
 }
 
 set_theme() {
@@ -40,6 +40,7 @@ set_theme() {
   hyprctl reload >/dev/null 2>&1 || true
 
   shell shell reloadTheme >/dev/null 2>&1 || true
+  theme-apps "$name"
   notify-send -a shell -u low "Theme: $name"
 }
 
