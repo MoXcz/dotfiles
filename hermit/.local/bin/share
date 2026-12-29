@@ -9,7 +9,7 @@ shift || true
 [[ -n $MODE ]] || { echo "Usage: share <clipboard|file|folder> [path...]" >&2; exit 1; }
 
 command -v localsend >/dev/null 2>&1 || command -v localsend_app >/dev/null 2>&1 || {
-  notify-send -a hermit -u critical "Sharing needs LocalSend" "Install localsend-bin"
+  notify-send -a hermit -u critical "Sharing needs LocalSend" "Run ~/scripts/github-apps.sh localsend"
   exit 1
 }
 LOCALSEND=$(command -v localsend || command -v localsend_app)

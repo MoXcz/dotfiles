@@ -28,7 +28,8 @@ sudo pacman -Syu --needed \
   hyprpicker satty tesseract tesseract-data-eng wf-recorder \
   whisper-cpp ggml-vulkan \
   ffmpeg imagemagick zenity gnome-calculator \
-  ttf-iosevka-nerd noto-fonts-emoji swaybg \
+  ttf-iosevka-nerd ttf-iosevkaterm-nerd noto-fonts-emoji swaybg \
+  gtk3 dbus-glib libxt nss libayatana-appindicator \
   gnome-themes-extra adwaita-icon-theme adwaita-fonts \
   noto-fonts noto-fonts-cjk ttf-liberation \
   steam zsh tmux starship fzf unzip nodejs tree-sitter-cli npm rustup \
@@ -44,11 +45,6 @@ if ! command -v yay >/dev/null 2>&1; then
   (cd "$yay_dir/yay" && makepkg -si --noconfirm)
   trap - EXIT
 fi
-
-yay -S --needed --noconfirm \
-  ttf-iosevka-term ttf-iosevkaterm-nerd maplemono-nf \
-  localsend-bin \
-  zen-browser-bin
 
 install_nvidia="${HERMIT_NVIDIA:-}"
 if [[ -z "$install_nvidia" ]]; then
@@ -126,6 +122,9 @@ for path in .config/hypr .config/waybar .config/mako .config/kitty .local/bin; d
 done
 
 ./setup.sh hermit
+
+# Maple Mono, LocalSend and Zen, from their own GitHub releases
+shared/scripts/github-apps.sh
 
 if command -v zsh >/dev/null 2>&1 && [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$(command -v zsh)" ]]; then
   chsh -s "$(command -v zsh)"
