@@ -18,8 +18,8 @@ export OMARCHY_PATH="/usr/share/omarchy"
 ## -- Path
 path $HOME/.local/bin
 path $HOME/.fzf/bin
-path $HOME/.cargo/bin
-path $HOME/go/bin
+path $CARGO_HOME/bin
+path $GOPATH/bin
 path /usr/local/go/bin
 path "$HOME"/.lua/src
 path "$HOME"/scripts
@@ -121,12 +121,17 @@ alias lsdf="df -h -x squashfx -x tmpfs -x devtmpfs"
 alias mem5="ps auxf | sort -nr -k 4 | head -5"
 alias cpu5="ps auxf | sort -nr -k 3 | head -5"
 alias venv="source ./.venv/bin/activate"
+alias wget='wget --hsts-file="$XDG_DATA_HOME/wget-hsts"'
+alias mitmproxy='mitmproxy --set confdir="$XDG_CONFIG_HOME/mitmproxy"'
+alias mitmdump='mitmdump --set confdir="$XDG_CONFIG_HOME/mitmproxy"'
+alias mitmweb='mitmweb --set confdir="$XDG_CONFIG_HOME/mitmproxy"'
 alias ncit='git add . && git commit -m "$(date)"'
 alias f="yay -Slq | fzf --multi --preview 'yay -Sii {1}' --preview-window=down:75% | xargs -ro yay -S"
 
 # Git
 alias gs="git status"
 alias glog="git log --oneline --graph --decorate"
+alias gcl="gcl.sh"
 
 # get error messages from journalctl
 alias jctl="journalctl -p 3 -xb"
@@ -184,6 +189,8 @@ bindkey "^['" quote-line
 
 ## -- Plugins
 source "$ZDOTDIR/zsh-functions"
+# Untracked API keys.
+[[ -r "$ZDOTDIR/secrets.zsh" ]] && source "$ZDOTDIR/secrets.zsh"
 # show a different cursor depending on the current mode (visual or insert)
 cursor_mode
 # suggest command stored in history

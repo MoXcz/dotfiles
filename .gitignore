@@ -1,3 +1,4 @@
 shared/.config/tmux/plugins/
 shared/.config/zsh/plugins
 shared/.config/zsh/.zcompdump
+shared/.config/zsh/secrets.zsh
