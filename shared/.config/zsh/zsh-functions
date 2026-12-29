@@ -101,24 +101,6 @@ refresh-xcompose() {
   uwsm app -- fcitx5 >/dev/null 2>&1 &
 }
 
-function gcl() {
-  if [ "$#" -ne 1 ]; then
-    echo "Usage: gcl <github-repo>"
-    return 1
-  fi
-
-  local REPO="$1"
-  local WORK_DIR="$HOME/workspace/github.com"
-  local REPO_NAME=$(basename "$REPO" .git)
-  local CLONE_DIR="$WORK_DIR/$REPO_NAME"
-
-  if [ ! -d $WORK_DIR ]; then
-    mkdir -p $WORK_DIR
-  fi
-
-  git clone $REPO $CLONE_DIR
-}
-
 function book() {
   if [ "$#" -ne 0 ]; then
     echo "Usage: book"
