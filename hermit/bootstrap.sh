@@ -32,7 +32,10 @@ sudo pacman -Syu --needed \
   gnome-themes-extra adwaita-icon-theme adwaita-fonts \
   noto-fonts noto-fonts-cjk ttf-liberation \
   steam zsh tmux starship fzf unzip nodejs tree-sitter-cli npm rustup \
-  tectonic fd man-db man-pages
+  tectonic fd man-db man-pages \
+  neovim jq ripgrep bat zoxide python fastfetch \
+  gnome-keyring libsecret \
+  xorg-xrandr
 
 if ! command -v yay >/dev/null 2>&1; then
   yay_dir="$(mktemp -d)"
@@ -43,7 +46,7 @@ if ! command -v yay >/dev/null 2>&1; then
 fi
 
 yay -S --needed --noconfirm \
-  ttf-iosevka-term ttf-iosevkaterm-nerd \
+  ttf-iosevka-term ttf-iosevkaterm-nerd maplemono-nf \
   localsend-bin \
   zen-browser-bin
 
@@ -65,10 +68,10 @@ fi
 if [[ "${install_nvidia,,}" == y* ]]; then
   nvidia_packages=(nvidia-utils)
   if pacman -Qq linux >/dev/null 2>&1; then
-    nvidia_packages+=(nvidia)
+    nvidia_packages+=(nvidia-open)
   fi
   if pacman -Qq linux-lts >/dev/null 2>&1; then
-    nvidia_packages+=(nvidia-lts)
+    nvidia_packages+=(nvidia-open-lts)
   fi
   if ((${#nvidia_packages[@]} == 1)); then
     echo "Hermit supports the linux and linux-lts kernels for NVIDIA." >&2
