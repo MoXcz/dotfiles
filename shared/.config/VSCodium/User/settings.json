@@ -33,7 +33,7 @@
   "search.seedWithNearestWord": true,
   // blink.cmp's default preset accepts only with <C-y>
   "editor.acceptSuggestionOnEnter": "off",
-  "editor.fontFamily": "'Maple Mono NF', monospace",
+  "editor.fontFamily": "monospace",
   "editor.fontSize": 15,
   "editor.minimap.enabled": false,
   // Mirrors the Neovim options in nvim/lua/configs.lua
@@ -46,7 +46,7 @@
   "editor.guides.indentation": false,
   "editor.bracketPairColorization.enabled": false,
   "editor.formatOnSave": true,
-  "terminal.integrated.fontFamily": "'Maple Mono NF'",
+  "terminal.integrated.fontFamily": "monospace",
   // ty replaces Pylance, which is not allowed outside Microsoft builds
   "python.languageServer": "None",
   "[python]": {

@@ -32,6 +32,6 @@ rows() {
   ' | sort -u
 }
 
-choice=$(rows | menu pick "Keybindings" -theme-str 'window { width: 720px; }') || exit 0
+choice=$(rows | menu pick "Keybindings" -theme-str '* { font: "monospace 12"; } window { width: 720px; }') || exit 0
 [[ -n $choice ]] || exit 0
 printf '%s' "$choice" | sed -E 's/ {2,}.*$//' | wl-copy

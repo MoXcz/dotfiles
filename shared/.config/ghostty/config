@@ -1,5 +1,7 @@
 # font
 font-family= "Maple Mono NF"
+# written by `font`
+config-file = ?~/.local/state/font/ghostty
 font-style = Regular
 font-size=14
 

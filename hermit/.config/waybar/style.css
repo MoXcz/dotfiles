@@ -5,7 +5,7 @@
   border: none;
   border-radius: 0;
   min-height: 0;
-  font-family: "Maple Mono NF", "Noto Color Emoji";
+  font-family: monospace, "Noto Color Emoji";
   font-size: 13px;
 }
 

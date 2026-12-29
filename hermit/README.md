@@ -36,8 +36,9 @@ curl -fsSL https://raw.githubusercontent.com/MoXcz/dotfiles/main/hermit/bootstra
 ```
 
 `bootstrap.sh` enables multilib, installs the packages above, builds `yay`,
-installs the AUR extras (Iosevka Term, LocalSend, Zen), asks
-about the NVIDIA drivers and tty1 autologin, enables NetworkManager,
+installs Maple Mono, LocalSend and Zen from their GitHub releases with
+`shared/scripts/github-apps.sh` (run it again to update them; Zen updates
+itself), asks about the NVIDIA drivers and tty1 autologin, enables NetworkManager,
 bluetooth and PipeWire, backs up any existing config and stows `shared` plus
 `hermit`.
 
@@ -103,21 +104,29 @@ exist before waybar and mako read them.
 
 Both also run the shared `theme-apps`, which covers the apps themselves:
 
-| App | On a theme change |
-| --- | --- |
-| Kitty, Ghostty, btop, Neovim, Claude Code, Pi | Recolors while running |
-| Obsidian | Recolors while running |
-| VSCodium | Recolors between dark themes; restart it to go to or from light |
-| Zen | Follows the system light/dark setting; restart it between Dark Sea and Dark Forest |
-| Nemo, OpenCode, Helium | Next launch. Helium shows the theme only if no `BrowserThemeColor` policy exists in `/etc/chromium/policies/managed/` |
-| Sioyek | Recolors through its config file |
+| App                                           | On a theme change                                                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Kitty, Ghostty, btop, Neovim, Claude Code, Pi | Recolors while running                                                                                                |
+| Obsidian                                      | Recolors while running                                                                                                |
+| VSCodium                                      | Recolors between dark themes; restart it to go to or from light                                                       |
+| Zen                                           | Follows the system light/dark setting; restart it between Dark Sea and Dark Forest                                    |
+| Nemo, OpenCode, Helium                        | Next launch. Helium shows the theme only if no `BrowserThemeColor` policy exists in `/etc/chromium/policies/managed/` |
+| Sioyek                                        | Recolors through its config file                                                                                      |
 
 ## Font
 
-`font maple` and `font iosevka` switch the monospace font of the desktop,
-terminals and VSCodium; `font` prints the current one. It edits the family
-name in the config files and restarts waybar and mako. The bootstrap
-installs both; Maple Mono NF is `maplemono-nf` in the AUR.
+`font` shows the active fonts. It switches three groups:
+
+| Command            | Changes                                       | Choices                                                    |
+| ------------------ | --------------------------------------------- | ---------------------------------------------------------- |
+| `font <name>`      | Kitty, Ghostty, VSCodium, Waybar, lock screen | `maple`, `iosevka`, `lilex`, `mplus`, `commit`             |
+| `font ui <name>`   | rofi, mako, GTK apps, sans-serif web pages    | `adwaita`, `aile`, `etoile`, `atkinson`, `inter`, `sarasa` |
+| `font read <name>` | serif web pages                               | `literata`, `libron`, `lora`, `noto`                       |
+
+The configs name `monospace`, `sans-serif` and `serif`; `font` writes which font
+each one is to `~/.config/fontconfig/conf.d/10-font.conf`, so switching leaves no
+git diff. If a font is missing, it prints the package to install. Kitty, Ghostty,
+Waybar, mako and rofi change at once; restart other apps.
 
 ## Lock screen
 
@@ -146,24 +155,24 @@ to `~/.local/share/whisper` (or run `dictate model` ahead of time).
 
 Everything lives in `.local/bin`:
 
-| Script         | Purpose                                                 |
-| -------------- | ------------------------------------------------------- |
-| `menu`         | rofi menus: launcher, capture, toggle, theme, power, …  |
-| `clipboard`    | cliphist picker (`clipboard wipe` clears the history)   |
-| `emoji`        | emoji picker, copies and types the selection            |
-| `keybindings`  | searchable list of Hyprland bindings                    |
-| `tui <cmd>`    | run a TUI in a floating terminal, or focus the open one |
-| `lock`         | hyprlock, no-op while already locked                    |
-| `toggle`       | `idle`, `nightlight`, `dnd`, `bar`                      |
+| Script         | Purpose                                                   |
+| -------------- | --------------------------------------------------------- |
+| `menu`         | rofi menus: launcher, capture, toggle, theme, power, …    |
+| `clipboard`    | cliphist picker (`clipboard wipe` clears the history)     |
+| `emoji`        | emoji picker, copies and types the selection              |
+| `keybindings`  | searchable list of Hyprland bindings                      |
+| `tui <cmd>`    | run a TUI in a floating terminal, or focus the open one   |
+| `lock`         | hyprlock, no-op while already locked                      |
+| `toggle`       | `idle`, `nightlight`, `dnd`, `bar`                        |
 | `theme-apps`   | Colors for the apps every profile shares; `theme` runs it |
-| `theme`        | `current`, `list`, `set`, `next`, `apply`               |
-| `background`   | `current`, `list`, `set`, `next`, `restore`             |
-| `keyboard`     | layout list, switch, add, remove                        |
-| `screenshot`   | region or full screen; click the toast to edit in satty |
-| `screenrecord` | wf-recorder toggle                                      |
-| `ocr`          | tesseract on a region                                   |
-| `dictate`      | local speech-to-text, see [Dictation](#dictation)       |
-| `transcode`    | resize and re-encode pictures and videos                |
-| `share`        | LocalSend for the clipboard, files or a folder          |
-| `vpn`          | strongSwan helper (`vpn setup` once)                    |
-| `windows-vm`   | dockur/windows VM helper                                |
+| `theme`        | `current`, `list`, `set`, `next`, `apply`                 |
+| `background`   | `current`, `list`, `set`, `next`, `restore`               |
+| `keyboard`     | layout list, switch, add, remove                          |
+| `screenshot`   | region or full screen; click the toast to edit in satty   |
+| `screenrecord` | wf-recorder toggle                                        |
+| `ocr`          | tesseract on a region                                     |
+| `dictate`      | local speech-to-text, see [Dictation](#dictation)         |
+| `transcode`    | resize and re-encode pictures and videos                  |
+| `share`        | LocalSend for the clipboard, files or a folder            |
+| `vpn`          | strongSwan helper (`vpn setup` once)                      |
+| `windows-vm`   | dockur/windows VM helper                                  |

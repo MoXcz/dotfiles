@@ -1,5 +1,5 @@
 configuration {
-    font: "Maple Mono NF 12";
+    font: "sans-serif 12";
     show-icons: true;
     matching: "normal";
     sort: true;
